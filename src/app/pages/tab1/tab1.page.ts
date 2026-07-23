@@ -48,7 +48,6 @@ import { FilterCouponCategoryPipe } from '../../pipes/filter-coupon-category.pip
     IonCardSubtitle,
     IonImg,
     FilterCouponCategoryPipe,
-    JsonPipe,
     NgTemplateOutlet
   ],
 })
@@ -63,7 +62,8 @@ export class Tab1Page {
     console.log(this.coupons);
   }
 
-  changeActive(coupon: Cupon) {
-    coupon.active = !coupon.active;
-  }
+changeActive(coupon: Cupon) {
+  coupon.active = !coupon.active;
+  this.couponService.saveCoupons(this.coupons);
+}
 }

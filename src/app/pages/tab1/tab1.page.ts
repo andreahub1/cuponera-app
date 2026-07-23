@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { AsyncPipe, JsonPipe, NgFor, NgTemplateOutlet } from '@angular/common';
+﻿import { Component, inject, OnInit } from '@angular/core';
+import { NgFor, NgTemplateOutlet } from '@angular/common';
 
 import {
   IonHeader,
@@ -9,8 +9,6 @@ import {
   IonSegment,
   IonSegmentButton,
   IonLabel,
-  IonSegmentView,
-  IonSegmentContent,
   IonGrid,
   IonRow,
   IonCol,
@@ -49,8 +47,6 @@ import { FilterCouponCategoryPipe } from '../../pipes/filter-coupon-category.pip
     IonSegment,
     IonSegmentButton,
     IonLabel,
-    IonSegmentView,
-    IonSegmentContent,
     IonGrid,
     IonRow,
     IonCol,
@@ -62,8 +58,6 @@ import { FilterCouponCategoryPipe } from '../../pipes/filter-coupon-category.pip
     IonItem,
     IonIcon,
     NgFor,
-    AsyncPipe,
-    JsonPipe,
     NgTemplateOutlet,
     FilterCouponCategoryPipe
   ]
@@ -73,6 +67,7 @@ export class Tab1Page implements OnInit {
   private toastService = inject(ToastService);
 
   coupons: Cupon[] = [];
+  category: string = 'all';
 
   constructor() {
     addIcons({ cameraOutline });
@@ -86,13 +81,15 @@ export class Tab1Page implements OnInit {
     }
   }
 
+  segmentChanged(event: any) {
+    this.category = event.detail.value;
+  }
+
   startCamera() {
     CapacitorBarcodeScanner.scanBarcode({
       hint: CapacitorBarcodeScannerTypeHint.QR_CODE
     })
     .then((resultBarcode: CapacitorBarcodeScannerScanResult) => {
-      console.log(resultBarcode);
-      
       if (resultBarcode && resultBarcode.ScanResult) {
         try {
           const couponData: ICuponData = JSON.parse(resultBarcode.ScanResult);
@@ -103,10 +100,7 @@ export class Tab1Page implements OnInit {
 
             if (!couponExist) {
               this.coupons = [...this.coupons, coupon];
-              
-              // Guardar los cupones en el servicio/almacenamiento
               this.couponService.saveCoupons(this.coupons);
-              
               this.toastService.showToast("Cupon agregado");
             } else {
               this.toastService.showToast("El cupon ya existe");

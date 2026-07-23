@@ -1,5 +1,5 @@
 ﻿import { Component, inject, OnInit } from '@angular/core';
-import { NgFor, NgTemplateOutlet } from '@angular/common';
+import { NgFor } from '@angular/common';
 
 import {
   IonHeader,
@@ -58,7 +58,6 @@ import { FilterCouponCategoryPipe } from '../../pipes/filter-coupon-category.pip
     IonItem,
     IonIcon,
     NgFor,
-    NgTemplateOutlet,
     FilterCouponCategoryPipe
   ]
 })

@@ -1,63 +1,56 @@
-import { Injectable } from '@angular/core';
-import { Cupon, ICuponData } from '../models/cupon.model';
+﻿import { Injectable } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
+import { Cupon, ICuponData } from '../models/cupon.model';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class CouponService {
+  private STORAGE_KEY = 'coupons_list';
 
-  private readonly DDR_KEY: string = "ddr_key_coupons";
-
-  // 1. Nueva función para recuperar los cupones desde Preferences
-  async recoverCoupons() {
-    const couponsPreferences = await Preferences.get({ key: this.DDR_KEY });
-    if (couponsPreferences.value) {
-      return JSON.parse(couponsPreferences.value) as ICuponData[];
+  private defaultCoupons: ICuponData[] = [
+    {
+      id: '1',
+      name: 'Combo Hamburguesa 2x1',
+      category: 'food',
+      img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500'
+    },
+    {
+      id: '2',
+      name: '50% en Jeans y Camisetas',
+      category: 'clothes',
+      img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500'
     }
-    return null;
+  ];
+
+  async getCoupons(): Promise<Cupon[]> {
+    const { value } = await Preferences.get({ key: this.STORAGE_KEY });
+    if (value) {
+      try {
+        const parsed: ICuponData[] = JSON.parse(value);
+        if (parsed && parsed.length > 0) {
+          return parsed.map(c => new Cupon(c));
+        }
+      } catch (e) {
+        console.error('Error al parsear cupones:', e);
+      }
+    }
+    
+    const initial = this.defaultCoupons.map(c => new Cupon(c));
+    await this.saveCoupons(initial);
+    return initial;
   }
 
-  // 2. Función getCoupons actualizada
-  async getCoupons() {
-    const couponsData: ICuponData[] | null = await this.recoverCoupons();
-
-    if (couponsData) {
-      return this.processCoupons(couponsData);
-    }
-
-    return fetch('./assets/data/coupons.json')
-      .then(async (res: Response) => {
-        const couponData: ICuponData[] = await res.json();
-        const coupons: Cupon[] = this.processCoupons(couponData);
-        coupons.forEach(coupon => coupon.active = false);
-        return coupons;
-      })
-      .catch(err => {
-        return [];
-      });
-  }
-
-  // 3. Nombre cambiado a processCoupons (en plural)
-  processCoupons(couponsData: ICuponData[]) {
-    const coupons: Cupon[] = [];
-
-    for (const couponData of couponsData) {
-      const coupon = new Cupon(couponData);
-      coupons.push(coupon);
-    }
-
-    return coupons;
-  }
-
-  // 4. Función para guardar los cupones
-  saveCoupons(coupons: Cupon[]) {
-    const couponsData: ICuponData[] = coupons.map((coupon: Cupon) => coupon.toCouponData());
-
-    Preferences.set({
-      key: this.DDR_KEY,
-      value: JSON.stringify(couponsData)
+  async saveCoupons(coupons: Cupon[]): Promise<void> {
+    const rawData = coupons.map(c => ({
+      id: c.id,
+      name: c.name,
+      category: c.category,
+      img: c.img
+    }));
+    await Preferences.set({
+      key: this.STORAGE_KEY,
+      value: JSON.stringify(rawData)
     });
   }
-
 }

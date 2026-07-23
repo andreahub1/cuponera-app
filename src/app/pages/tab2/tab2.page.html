@@ -1,28 +1,18 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Tab 2
-    </ion-title>
+﻿<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Escanear Cupón</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  
-  <ion-grid class="ion-text-center h-100">
-    <ion-row class="ion-align-items-center h-100">
-      <ion-col>
-        @if (QRCode) {
-          <qrcode 
-            [qrdata]="QRCode" 
-            [width]="256" 
-            [errorCorrectionLevel]="'M'" 
-            [elementType]="'svg'">
-          </qrcode>
-        } @else {
-          <ion-text>No hay cupones activos</ion-text>
-        }
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-
+<ion-content class="ion-padding ion-text-center">
+  <div style="margin-top: 40px;">
+    <ion-icon name="qr-code-outline" style="font-size: 96px; color: var(--ion-color-primary);"></ion-icon>
+    <h2>Escanear Código QR</h2>
+    <p>Apunta con la cámara al código QR de tu cupón para registrarlo en tu cuponera.</p>
+    
+    <ion-button expand="block" shape="round" color="primary" (click)="scanQR()" style="margin-top: 30px;">
+      <ion-icon name="camera-outline" slot="start"></ion-icon>
+      Abrir Escáner QR
+    </ion-button>
+  </div>
 </ion-content>

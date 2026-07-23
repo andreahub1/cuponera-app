@@ -1,20 +1,21 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { 
   IonHeader, 
   IonToolbar, 
   IonTitle, 
   IonContent, 
-  IonGrid, 
-  IonRow, 
-  IonCol, 
-  IonText,
-  Platform 
+  IonButton, 
+  IonIcon 
 } from '@ionic/angular/standalone';
-import { QRCodeComponent } from 'angularx-qrcode';
-import { Cupon } from '../../models/cupon.model';
+import { addIcons } from 'ionicons';
+import { cameraOutline, qrCodeOutline } from 'ionicons/icons';
+import { 
+  CapacitorBarcodeScanner, 
+  CapacitorBarcodeScannerTypeHint 
+} from '@capacitor/barcode-scanner';
 import { CouponService } from '../../services/coupon.service';
-import { ScreenBrightness, GetBrightnessReturnValue } from '@capacitor-community/screen-brightness';
-import { App } from '@capacitor/app';
+import { ToastService } from '../../services/toast.service';
+import { Cupon, ICuponData } from '../../models/cupon.model';
 
 @Component({
   selector: 'app-tab2',
@@ -25,59 +26,46 @@ import { App } from '@capacitor/app';
     IonToolbar, 
     IonTitle, 
     IonContent, 
-    IonGrid, 
-    IonRow, 
-    IonCol, 
-    IonText, 
-    QRCodeComponent
+    IonButton, 
+    IonIcon
   ]
 })
 export class Tab2Page {
+  private couponService = inject(CouponService);
+  private toastService = inject(ToastService);
 
-  private couponService: CouponService = inject(CouponService);
-  private platform: Platform = inject(Platform);
+  constructor() {
+    addIcons({ cameraOutline, qrCodeOutline });
+  }
 
-  QRCode!: string;
-  private currentBrightness!: GetBrightnessReturnValue;
+  async scanQR() {
+    try {
+      const result = await CapacitorBarcodeScanner.scanBarcode({
+        hint: CapacitorBarcodeScannerTypeHint.QR_CODE
+      });
 
-  async ionViewWillEnter() {
-    if (!this.platform.is('desktop')) {
-      this.currentBrightness = await ScreenBrightness.getBrightness();
-      this.setMaxBrightness();
+      if (result && result.ScanResult) {
+        const couponData: ICuponData = JSON.parse(result.ScanResult);
+        const newCoupon = new Cupon(couponData);
 
-      // En iOS, si la app pasa a segundo plano, ajustamos el brillo según su estado
-      if (this.platform.is('ios')) {
-        App.addListener('appStateChange', (state) => {
-          if (state.isActive) {
-            this.setMaxBrightness();
+        if (newCoupon.isValid()) {
+          const currentCoupons = await this.couponService.getCoupons();
+          const exists = currentCoupons.some(c => c.isEqual(newCoupon));
+
+          if (!exists) {
+            currentCoupons.push(newCoupon);
+            await this.couponService.saveCoupons(currentCoupons);
+            this.toastService.showToast('¡Cupón agregado con éxito!');
           } else {
-            this.restoreBrightness();
+            this.toastService.showToast('El cupón ya existe en tu lista');
           }
-        });
+        } else {
+          this.toastService.showToast('El código QR no es un cupón válido');
+        }
       }
-    }
-
-    // Cargar cupones activos
-    const coupons: Cupon[] = await this.couponService.getCoupons();
-    const couponsActive: Cupon[] = coupons.filter((coupon: Cupon) => coupon.active);
-    
-    this.QRCode = couponsActive.length > 0 ? JSON.stringify(couponsActive) : '';
-  }
-
-  ionViewDidLeave() {
-    if (!this.platform.is('desktop')) {
-      this.restoreBrightness();
-      // Eliminar los listeners para evitar fuga de memoria o ejecuciones duplicadas
-      App.removeAllListeners();
+    } catch (error) {
+      console.error('Error al escanear:', error);
+      this.toastService.showToast('Error al abrir la cámara');
     }
   }
-
-  setMaxBrightness() {
-    ScreenBrightness.setBrightness({ brightness: 1 });
-  }
-
-  restoreBrightness() {
-    ScreenBrightness.setBrightness({ brightness: this.currentBrightness.brightness });
-  }
-
 }

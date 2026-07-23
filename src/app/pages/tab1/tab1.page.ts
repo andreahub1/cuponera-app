@@ -1,120 +1,67 @@
-﻿import { Component, inject, OnInit } from '@angular/core';
-import { NgFor } from '@angular/common';
-
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonSegment,
-  IonSegmentButton,
-  IonLabel,
-  IonGrid,
-  IonRow,
-  IonCol,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardSubtitle,
-  IonImg,
-  IonItem,
-  IonIcon
-} from '@ionic/angular/standalone';
-
-import { addIcons } from 'ionicons';
-import { cameraOutline } from 'ionicons/icons';
-
+﻿import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { 
-  CapacitorBarcodeScanner, 
-  CapacitorBarcodeScannerTypeHint, 
-  CapacitorBarcodeScannerScanResult 
-} from '@capacitor/barcode-scanner';
-
+  IonHeader, 
+  IonToolbar, 
+  IonTitle, 
+  IonContent, 
+  IonSegment, 
+  IonSegmentButton, 
+  IonLabel, 
+  IonGrid, 
+  IonRow, 
+  IonCol, 
+  IonCard, 
+  IonCardHeader, 
+  IonCardTitle, 
+  IonCardContent 
+} from '@ionic/angular/standalone';
 import { CouponService } from '../../services/coupon.service';
-import { ToastService } from '../../services/toast.service';
-import { Cupon, ICuponData } from '../../models/cupon.model';
-import { FilterCouponCategoryPipe } from '../../pipes/filter-coupon-category.pipe';
+import { Cupon } from '../../models/cupon.model';
+import { FilterByCategoryPipe } from '../../pipes/filter-by-category.pipe';
 
 @Component({
   selector: 'app-tab1',
   templateUrl: 'tab1.page.html',
   styleUrls: ['tab1.page.scss'],
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonSegment,
-    IonSegmentButton,
-    IonLabel,
-    IonGrid,
-    IonRow,
-    IonCol,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardSubtitle,
-    IonImg,
-    IonItem,
-    IonIcon,
-    NgFor,
-    FilterCouponCategoryPipe
+    CommonModule,
+    IonHeader, 
+    IonToolbar, 
+    IonTitle, 
+    IonContent, 
+    IonSegment, 
+    IonSegmentButton, 
+    IonLabel, 
+    IonGrid, 
+    IonRow, 
+    IonCol, 
+    IonCard, 
+    IonCardHeader, 
+    IonCardTitle, 
+    IonCardContent,
+    FilterByCategoryPipe
   ]
 })
 export class Tab1Page implements OnInit {
-  private couponService = inject(CouponService);
-  private toastService = inject(ToastService);
-
   coupons: Cupon[] = [];
-  category: string = 'all';
+  selectedCategory: string = 'todos';
 
-  constructor() {
-    addIcons({ cameraOutline });
+  private couponService = inject(CouponService);
+
+  ngOnInit() {
+    this.loadCoupons();
   }
 
-  async ngOnInit() {
-    try {
-      this.coupons = await this.couponService.getCoupons();
-    } catch (err: any) {
-      console.error('Error al cargar cupones:', err);
-    }
+  ionViewWillEnter() {
+    this.loadCoupons();
   }
 
-  segmentChanged(event: any) {
-    this.category = event.detail.value;
+  async loadCoupons() {
+    this.coupons = await this.couponService.getCoupons();
   }
 
-  startCamera() {
-    CapacitorBarcodeScanner.scanBarcode({
-      hint: CapacitorBarcodeScannerTypeHint.QR_CODE
-    })
-    .then((resultBarcode: CapacitorBarcodeScannerScanResult) => {
-      if (resultBarcode && resultBarcode.ScanResult) {
-        try {
-          const couponData: ICuponData = JSON.parse(resultBarcode.ScanResult);
-          const coupon = new Cupon(couponData);
-
-          if (coupon.isValid()) {
-            const couponExist = this.coupons.some((c: Cupon) => c.isEqual(coupon));
-
-            if (!couponExist) {
-              this.coupons = [...this.coupons, coupon];
-              this.couponService.saveCoupons(this.coupons);
-              this.toastService.showToast("Cupon agregado");
-            } else {
-              this.toastService.showToast("El cupon ya existe");
-            }
-          } else {
-            this.toastService.showToast("El cupon es Invalido");
-          }
-        } catch (error: any) {
-          console.error(error);
-          this.toastService.showToast("QR error");
-        }
-      }
-    })
-    .catch((err: any) => {
-      console.error('Error en el escáner:', err);
-    });
+  onCategoryChange(event: any) {
+    this.selectedCategory = event.detail.value;
   }
 }

@@ -3,79 +3,60 @@
     <ion-title class="ion-text-center">
       Mis cupones
     </ion-title>
+
+    <ion-item slot="end" lines="none" color="transparent" (click)="startCamera()">
+      <ion-icon name="camera-outline"></ion-icon>
+    </ion-item>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Mis cupones</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-  <ion-segment>
-
-    <ion-segment-button value="candies" content-id="candies">
-      <ion-label>Dulces</ion-label>
+  <!-- Pestañas de categorías -->
+  <ion-segment value="dulces">
+    <ion-segment-button value="dulces">
+      <ion-label>DULCES</ion-label>
     </ion-segment-button>
-
-    <ion-segment-button value="drinks" content-id="drinks">
-      <ion-label>Bebidas</ion-label>
+    <ion-segment-button value="bebidas">
+      <ion-label>BEBIDAS</ion-label>
     </ion-segment-button>
-
-    <ion-segment-button value="meats" content-id="meats">
-      <ion-label>Carnes</ion-label>
+    <ion-segment-button value="carnes">
+      <ion-label>CARNES</ion-label>
     </ion-segment-button>
-
   </ion-segment>
 
+  <!-- Vistas de contenido por categoría -->
   <ion-segment-view>
-
-    <ion-segment-content id="candies">
-      <ng-container [ngTemplateOutlet]="couponTemplate" [ngTemplateOutletContext]="{ category: 'candies' }">
-      </ng-container>
+    <ion-segment-content id="dulces">
+      <ng-container *ngTemplateOutlet="couponGrid; context: { category: 'dulces' }"></ng-container>
     </ion-segment-content>
-
-    <ion-segment-content id="drinks">
-      <ng-container [ngTemplateOutlet]="couponTemplate" [ngTemplateOutletContext]="{ category: 'drinks' }">
-      </ng-container>
+    <ion-segment-content id="bebidas">
+      <ng-container *ngTemplateOutlet="couponGrid; context: { category: 'bebidas' }"></ng-container>
     </ion-segment-content>
-
-    <ion-segment-content id="meats">
-      <ng-container [ngTemplateOutlet]="couponTemplate" [ngTemplateOutletContext]="{ category: 'meats' }">
-      </ng-container>
+    <ion-segment-content id="carnes">
+      <ng-container *ngTemplateOutlet="couponGrid; context: { category: 'carnes' }"></ng-container>
     </ion-segment-content>
-
   </ion-segment-view>
 
-  <ng-template #couponTemplate let-category="category">
-
+  <!-- Plantilla reutilizable para las tarjetas de cupones -->
+  <ng-template #couponGrid let-category="category">
     <ion-grid>
       <ion-row>
-
-        @for (
-        coupon of coupons | filterCouponCategory: category;
-        track coupon.idProduct
-        ) {
-        <ion-col size="6">
-          <ion-card class="rounded" [color]="coupon.active ? 'secondary' : 'light'" (click)="changeActive(coupon)">
-
-            <ion-img [src]="coupon.img" />
-
-            <ion-card-header class="ion-text-center">
-
-              <ion-card-subtitle>
-                {{ coupon.name }}
-              </ion-card-subtitle>
-
-              <ion-card-title>
-                {{ coupon.discount }}%
-              </ion-card-title>
-
+        <ion-col size="6" *ngFor="let coupon of (coupons$ | async) | filterCouponCategory: category">
+          <ion-card class="ion-text-center">
+            <ion-img [src]="coupon.image" [alt]="coupon.title"></ion-img>
+            <ion-card-header>
+              <ion-card-title>{{ coupon.title }}</ion-card-title>
+              <ion-card-subtitle>{{ coupon.discount }}%</ion-card-subtitle>
             </ion-card-header>
-
           </ion-card>
         </ion-col>
-        }
-
       </ion-row>
     </ion-grid>
-
   </ng-template>
-
 </ion-content>

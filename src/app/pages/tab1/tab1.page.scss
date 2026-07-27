@@ -1,3 +1,26 @@
-.rounded{
-    border-radius: 50%;
+﻿.coupon-card {
+  width: 100%;
+  max-width: 200px; /* Tamaño normal y controlado */
+  aspect-ratio: 1 / 1; /* Forma cuadrada uniforme */
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 0 auto; /* Centra cada tarjeta dentro de su columna */
+  background-color: #1a1a1a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease;
+}
+
+.coupon-img-clean {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+
+  /* Difuminado suave de bordes */
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+}
+
+.coupon-card:hover {
+  transform: translateY(-4px);
 }

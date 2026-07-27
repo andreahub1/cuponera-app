@@ -13,6 +13,7 @@ import {
   CapacitorBarcodeScanner, 
   CapacitorBarcodeScannerTypeHint 
 } from '@capacitor/barcode-scanner';
+import { ScreenBrightness } from '@capacitor-community/screen-brightness';
 import { CouponService } from '../../services/coupon.service';
 import { ToastService } from '../../services/toast.service';
 import { Cupon, ICuponData } from '../../models/cupon.model';
@@ -39,7 +40,15 @@ export class Tab2Page {
   }
 
   async scanQR() {
+    let originalBrightness = 0.5;
+
     try {
+      // 1. Guardar brillo actual y subir al máximo (1.0)
+      const current = await ScreenBrightness.getBrightness();
+      originalBrightness = current.brightness;
+      await ScreenBrightness.setBrightness({ brightness: 1.0 });
+
+      // 2. Abrir escáner QR
       const result = await CapacitorBarcodeScanner.scanBarcode({
         hint: CapacitorBarcodeScannerTypeHint.QR_CODE
       });
@@ -66,6 +75,9 @@ export class Tab2Page {
     } catch (error) {
       console.error('Error al escanear:', error);
       this.toastService.showToast('Error al abrir la cámara');
+    } finally {
+      // 3. Restaurar el brillo original al cerrar la cámara
+      await ScreenBrightness.setBrightness({ brightness: originalBrightness });
     }
   }
 }

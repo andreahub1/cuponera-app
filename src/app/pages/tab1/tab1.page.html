@@ -17,19 +17,12 @@
     </ion-segment-button>
   </ion-segment>
 
-  <ion-grid style="margin-top: 16px;">
-    <ion-row>
-      <ion-col size="12" size-md="6" *ngFor="let coupon of coupons | filterByCategory:selectedCategory">
-        <ion-card>
-          <img [src]="coupon.img" [alt]="coupon.name" style="width: 100%; height: 180px; object-fit: cover;" />
-          <ion-card-header>
-            <ion-card-title>{{ coupon.name }}</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <p>Categoría: <strong>{{ coupon.category }}</strong></p>
-            <p>Código: {{ coupon.id }}</p>
-          </ion-card-content>
-        </ion-card>
+  <ion-grid style="margin-top: 20px;">
+    <ion-row class="ion-justify-content-center">
+      <ion-col size="6" size-sm="4" size-md="3" size-lg="2" class="ion-padding" *ngFor="let coupon of coupons | filterByCategory:selectedCategory">
+        <div class="coupon-card">
+          <img [src]="coupon.img" [alt]="coupon.name" class="coupon-img-clean" />
+        </div>
       </ion-col>
     </ion-row>
   </ion-grid>

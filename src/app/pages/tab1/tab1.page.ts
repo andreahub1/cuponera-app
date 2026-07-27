@@ -10,11 +10,7 @@ import {
   IonLabel, 
   IonGrid, 
   IonRow, 
-  IonCol, 
-  IonCard, 
-  IonCardHeader, 
-  IonCardTitle, 
-  IonCardContent 
+  IonCol 
 } from '@ionic/angular/standalone';
 import { CouponService } from '../../services/coupon.service';
 import { Cupon } from '../../models/cupon.model';
@@ -35,11 +31,7 @@ import { FilterByCategoryPipe } from '../../pipes/filter-by-category.pipe';
     IonLabel, 
     IonGrid, 
     IonRow, 
-    IonCol, 
-    IonCard, 
-    IonCardHeader, 
-    IonCardTitle, 
-    IonCardContent,
+    IonCol,
     FilterByCategoryPipe
   ]
 })
